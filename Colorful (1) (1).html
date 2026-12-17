@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thaliva’s Colouring Tool</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#192842;font:15px system-ui,sans-serif}main{width:min(1300px,94%);margin:auto;padding:28px 0}header,.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(19px,5vw,36px);font-weight:800;letter-spacing:-.04em;margin:0;display:flex;align-items:center;gap:12px}i{flex:none;display:block;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#443bca 25%,#20bad7 25% 50%,#fac450 50% 75%,#fc6480 75%)}small,#status{font-size:13px;color:#52647c}section{display:grid;grid-template-columns:276px 1fr;gap:20px;margin-top:24px}aside,article{border-radius:18px;box-shadow:0 4px 20px #1938670b;overflow:hidden;min-width:0}aside{background:white;padding:22px}h2,legend{font-size:13px;font-weight:700;margin:0 0 12px;padding:0}button,.pick{display:block;width:100%;border:0;background:#4e46ce;color:white;padding:13px;border-radius:10px;text-align:center;cursor:pointer;font:600 14px system-ui}button:hover,.pick:hover{filter:brightness(1.1)}button:disabled{opacity:.45;cursor:default}#file{position:absolute;width:1px;height:1px;opacity:0}#file:focus-visible+.pick{outline:3px solid #f7a624}#status{overflow-wrap:anywhere;margin:10px 0 0}fieldset,.settings{border:0;border-top:1px solid #e4e8ef;margin:22px 0;padding:18px 0 0;min-width:0}legend{float:left;width:100%}fieldset label{display:flex;align-items:center;gap:9px;clear:both;padding:12px 9px;border:1px solid #dae0ea;margin-bottom:8px;border-radius:10px;cursor:pointer;font-size:14px}fieldset label:has(:checked){background:#f1f0ff;border-color:#6259de;color:#3932a2}input{accent-color:#5148cf}b{margin-left:auto;font:700 15px monospace}.settings{margin-top:0}.settings input[type=range]{width:100%;margin:15px 0}article{background:#101827;display:flex;flex-direction:column;color:#eef3ff}.bar{padding:17px 22px;background:#1b263b;font-size:13px}.bar strong{overflow-wrap:anywhere}.bar span{color:#bfccdf}iframe{border:0;width:100%;height:calc(100vh - 190px);min-height:450px;flex:1 1 auto}#key{padding:12px 22px;font:600 14px monospace;word-spacing:12px;border-top:1px solid #304058}
+@media(max-width:740px){section{grid-template-columns:1fr;gap:12px;margin-top:14px}main{padding:15px 0}aside{padding:15px}fieldset{display:flex;gap:6px;margin:12px 0;padding-top:10px;flex-wrap:wrap}legend{margin-bottom:4px}fieldset label{flex:1;padding:8px 4px;gap:3px;font-size:13px;margin:0;white-space:nowrap}b{display:none}.settings{margin-bottom:12px;padding-top:10px}.settings input[type=range]{margin:8px 0}iframe{height:65vh;min-height:320px}}
+</style>
+<main>
+<header><h1><i aria-hidden="true"></i><span><span style="color:#513ac5">T</span><span style="color:#135ac2">h</span><span style="color:#007886">a</span><span style="color:#077653">l</span><span style="color:#b74e04">i</span><span style="color:#c42a5d">v</span><span style="color:#9037bc">a</span><span style="color:#513ac5">’</span><span style="color:#135ac2">s</span> <span style="color:#077653">C</span><span style="color:#b74e04">o</span><span style="color:#c42a5d">l</span><span style="color:#9037bc">o</span><span style="color:#513ac5">u</span><span style="color:#135ac2">r</span><span style="color:#007886">i</span><span style="color:#077653">n</span><span style="color:#b74e04">g</span> <span style="color:#9037bc">T</span><span style="color:#513ac5">o</span><span style="color:#135ac2">o</span><span style="color:#007886">l</span></span></h1><small>Offline viewer · Files stay on your device</small></header>
+<section>
+<aside>
+<h2>Text file</h2>
+<input type=file id=file accept=".txt,.fa,.fasta,.fna,.log,.csv,.tsv,text/plain"><label class=pick for=file>Browse &amp; load file</label>
+<p id=status role=status>Choose a UTF-8 text or FASTA file.</p>
+<fieldset><legend>Colour by</legend>
+<label><input type=radio name=mode value=word checked>Word<b style="color:#00839a">Aa</b></label>
+<label><input type=radio name=mode value=line>Line<b style="color:#bb4c68">≡</b></label>
+<label><input type=radio name=mode value=dna>DNA base<b style="color:#26865a">AG</b></label>
+</fieldset>
+<div class=settings>
+<label for=highlight style="font-weight:700;color:#a43c00">Highlight a word</label>
+<input id=highlight type=search placeholder="Type a word…" autocomplete=off style="display:block;width:100%;margin:8px 0 5px;padding:10px;border:1px solid #abb8ce;border-radius:9px;font:inherit">
+<small style="display:block;margin-bottom:18px">Bold orange · Ignores case</small>
+<div class=row><label for=size>Text size</label><output id=px>18 px</output></div>
+<input type=range min=12 max=36 value=18 id=size>
+<label><input type=checkbox id=wrap checked> Wrap long lines</label>
+<label style="display:block;margin-top:12px"><input type=checkbox id=emoji> Start each line with<br><span style="margin-left:26px;font-size:21px">👍 😊 🌱</span></label>
+</div>
+<button id=save>Save coloured HTML ↓</button>
+</aside>
+<article>
+<div class=bar><strong id=title>Sample preview</strong><span id=count></span></div>
+<iframe title="Coloured text preview" sandbox="allow-same-origin" srcdoc="<!doctype html><html><head><meta charset=utf-8><title>Coloured text</title><style>body{margin:0;background:#101827;color:#eef3ff}pre{margin:0;padding:24px;font:18px/1.65 'DejaVu Sans Mono',monospace;overflow-wrap:anywhere;tab-size:4}::selection{background:#43567a;color:white}</style></head><body><pre></pre></body></html>"></iframe>
+<div id=key hidden></div>
+</article>
+</section></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), frame=$('iframe'), palette=['#61dafb','#ffcf64','#c792ff','#72e5a1','#ff8599','#88aaff'];
+const bases={A:3,C:5,G:1,T:4,N:2};
+let raw='Welcome to Thaliva’s Colouring Tool\n\nChoose a file to see your own text here.\nSwitch between word, line and DNA colours.\n\n>Example sequence\nACGTACGT NNNN TGCAAGTC\n\nவணக்கம்!', name='sample', version=0;
+function styleText(){
+ const pre=frame.contentDocument.querySelector('pre');
+ $('#px').textContent=$('#size').value+' px';
+ if(pre){pre.style.fontSize=$('#size').value+'px';pre.style.whiteSpace=$('#wrap').checked?'pre-wrap':'pre'}
+}
+function paint(){
+ const doc=frame.contentDocument, pre=doc.querySelector('pre');
+ if(!pre)return;
+ const mode=$('input[name=mode]:checked').value, key=$('#key');
+ key.hidden=mode!=='dna';key.replaceChildren();
+ for(const [letter,n] of Object.entries(bases)){
+  const tag=document.createElement('span');tag.style.color=palette[n];tag.textContent=letter+' ';key.append(tag);
+ }
+ const lines=raw.split('\n');
+ $('#count').textContent=(raw ? lines.length-Number(raw.endsWith('\n')) : 0).toLocaleString()+' lines';
+ const frag=doc.createDocumentFragment();
+ let index=0;
+ const term=$('#highlight').value.trim();
+ const safe=term.replace(/[.*+?^$()|[\]\\{}]/g,'\\$&');
+ const boundary='[\\p{L}\\p{M}\\p{N}_]';
+ const pattern=term?new RegExp('(?<!'+boundary+')'+safe+'(?!'+boundary+')','giu'):null;
+ let pos,hit;
+ function add(s,n){
+  if(!hit){plain(s,n);return}
+  const start=pos,end=start+s.length;
+  while(pos<end){
+   const active=hit && pos>=hit.index;
+   const stop=hit?Math.min(end,hit.index+(active?hit[0].length:0)):end;
+   const piece=s.slice(pos-start,stop-start);
+   if(active){
+    const el=doc.createElement('strong');
+    el.style.color='#ff922e';el.style.fontWeight='800';el.textContent=piece;frag.append(el);
+    if(stop===hit.index+hit[0].length)hit=pattern.exec(lineText);
+   }else plain(piece,n);
+   pos=stop;
+  }
+ }
+ let lineText;
+ function plain(s,n){
+  if(n===undefined){frag.append(s);return}
+  const el=doc.createElement('span');el.style.color=palette[n];el.textContent=s;frag.append(el);
+ }
+ const emojis=$('#emoji').checked;
+ lines.forEach((line,i)=>{
+  if(i)add('\n');
+  if(emojis && (line.length || i<lines.length-1))add('👍 😊 🌱 ');
+  lineText=line;pos=0;
+  if(pattern){pattern.lastIndex=0;hit=pattern.exec(line)}
+  if(mode==='line')add(line,i%6);
+  else if(mode==='word'){
+   for(const part of line.match(/\s+|\S+/gu)||[])add(part,/^\s/u.test(part)?undefined:index++%6);
+  }else if(line.startsWith('>'))add(line,0);
+  else for(const part of line.match(/([ACGTN])\1*|[^ACGTN]+/gi)||[])add(part,bases[part[0].toUpperCase()]);
+ });
+ pre.replaceChildren(frag);styleText();
+}
+frame.onload=paint;
+if(frame.contentDocument?.querySelector('pre'))paint();
+$('fieldset').onchange=$('#emoji').onchange=paint;
+$('#highlight').oninput=paint;
+$('#size').oninput=$('#wrap').onchange=styleText;
+$('#file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ const v=++version;e.target.value='';
+ $('#status').textContent='Loading…';$('#save').disabled=true;
+ try{
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  if(v!==version)return;
+  if(text.includes('\0'))throw Error();
+  raw=text.replace(/\r\n?/g,'\n');name=file.name;
+  $('#title').textContent=name;$('#status').textContent=raw?'Loaded successfully.':'This file is empty.';
+  paint();frame.contentWindow.scrollTo(0,0);
+ }catch{if(v===version)$('#status').textContent='Cannot read this file. Choose a UTF-8 plain text file.'}
+ finally{if(v===version)$('#save').disabled=false}
+};
+$('#save').onclick=()=>{
+ const html='<!doctype html>'+frame.contentDocument.documentElement.outerHTML;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+ a.download=name.replace(/\.[^.]+$/,'')+'-coloured.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+</script></html>
